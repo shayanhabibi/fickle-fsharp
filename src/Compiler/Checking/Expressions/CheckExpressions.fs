@@ -8057,7 +8057,19 @@ and TcInterpolatedStringExpr cenv (overallTy: OverallTy) env m tpenv (parts: Syn
             let fillExprs, tpenv = TcExprsNoFlexes cenv env m tpenv argTys synFillExprs
 
             if g.langVersion.SupportsFeature LanguageFeature.WarnWhenFunctionValueUsedAsInterpolatedStringArg then
-                warnForFunctionValuesInFillExprs g argTys synFillExprs
+                // Explicit printf holes format functions intentionally (e.g. %t or %A).
+                // Match the upstream diagnostic for ordinary and .NET-formatted holes.
+                let rec warn parts tys =
+                    match parts, tys with
+                    | SynInterpolatedStringPart.String _ :: rest, _ -> warn rest tys
+                    | SynInterpolatedStringPart.FillExpr (expr, formatting) :: rest, ty :: remaining ->
+                        match formatting with
+                        | SynInterpolationFormatting.DotNet _ when isFunTy g ty || isDelegateTy g ty ->
+                            warning (Error(FSComp.SR.tcFunctionValueUsedAsInterpolatedStringArg (), expr.Range))
+                        | _ -> ()
+                        warn rest remaining
+                    | _ -> ()
+                warn parts argTys
 
             // Take all interpolated string parts and typed fill expressions
             // and convert them to typed expressions that can be used as args to System.String.Concat
