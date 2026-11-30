@@ -8,13 +8,13 @@ Median elapsed milliseconds, measured on Windows with a Ryzen 9 9900X, SDK 10.0.
 
 | Workload | Upstream Fable | Released Ranvier | Resynced Ranvier |
 | --- | ---: | ---: | ---: |
-| Cold compiler check | 1715 | 1897.5 | 1866.5 |
-| Leaf implementation edit | 4 | 13.5 | 13 |
-| Root implementation edit | 234 | 15 | 14 |
-| Root public-signature edit | 169 | 273 | 256.5 |
-| Editor single-declaration edit | 38.50 | 18.33 | 17.71 |
+| Cold compiler check | 1724 | 1813.5 | 1815.5 |
+| Leaf implementation edit | 4 | 13 | 12 |
+| Root implementation edit | 218.5 | 14.5 | 13 |
+| Root public-signature edit | 164 | 252.5 | 243 |
+| Editor single-declaration edit | 35.55 | 16.55 | 17.25 |
 
-On the resynced service, the signature-preserving root edit used 8.90 MB of managed allocation, compared with 8.90 MB in the release and 99.18 MB upstream. The editor edit used 14.02 MB with either Ranvier binary and 14.96 MB upstream. All five before/after ranges of per-process median times overlapped. These samples support retaining the incremental behavior. They do not establish an independent speedup from the resync.
+On the resynced service, the signature-preserving root edit used 8.89 MB of managed allocation, compared with 8.89 MB in the release and 99.18 MB upstream. The editor edit used 14.02 MB with either Ranvier binary and 14.96 MB upstream. All five before/after ranges of per-process median times overlapped. These samples support retaining the incremental behavior. They do not establish an independent speedup from the resync.
 
 ## Reproduce the comparison
 
@@ -28,6 +28,6 @@ SHA-256 of each measured FSharp.Compiler.Service.dll:
 | --- | --- |
 | Upstream | `b3d9a323ec01cb6eb25171e870d8eb3ea02241c18bb66b9dbc1dd670916523f1` |
 | Release | `ae2b03e6a4732313f50eb8ccd4bbf5b35e2b9a9d89dbbdd3f016b014b113a87b` |
-| Resynced | `5f6cc8938eb45242bb309cbb95dcadd7eee1247ebc306c6ba12f6a58794ce34f` |
+| Resynced | `0ed302bd12cfa5eaa72fd034ec948236cf5749ad35dccd0101c28eccba68ed4b` |
 
-The measured resynced DLL was built from the resolved merge tree before committing, so its informational revision still identifies the release parent. The hash distinguishes it from the published DLL.
+The measured resynced DLL was built from commit `426b465f56762273d352eb846e2909be4abe0ac9` using the Ranvier.AutoComplete release build script. It includes the upstream interpolation diagnostic behavior and preserves Fable’s captured PrintfFormat representation.
